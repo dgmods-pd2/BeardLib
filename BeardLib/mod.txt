@@ -4,7 +4,7 @@
   "author": "Simon W, Luffy",
   "contact": "https://github.com/dgmods-pd2/BeardLib",
   "priority": 500,
-  "version": "5.X",
+  "version": "5.X.1",
   "undisablable": true,
   "is_library": true,
   "color": "0 0.44 1",
