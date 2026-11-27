@@ -1,5 +1,5 @@
 {
-  "name": "BeardLib",
+  "name": "BeardLib [DG Fork]",
   "description": "Library for easier mod creation",
   "author": "Simon W, Luffy",
   "contact": "https://github.com/dgmods-pd2/BeardLib",
