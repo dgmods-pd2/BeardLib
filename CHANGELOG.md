@@ -1,5 +1,9 @@
 # Changelog — BeardLib [DG Fork]
 
+## [5.X.3] - 2026-11-28
+### Corrigido
+- **Proteção contra crash em sequências de dano (`Hooks/GeneralHooks.lua`):** Encapsulado `CoreUnitDamage:damage_damage` em `pcall` (com checagem `alive(self._unit)`), evitando crashes por `attempt to index a nil value` em `coresequencemanager.lua` quando um cliente recebe dano de rede em objetos já destruídos.
+
 ## [5.X.2] - 2026-11-27
 ### Corrigido
 - **Proteção `pcall` no carregamento de assets (`Classes/Managers/FileManager.lua`):** Encapsulado `managers.dyn_resource:load(...)` e `Application:reload_textures(...)` em `pcall` dentro de `BeardLibFileManager:_LoadAsset`, evitando crash por C++ exception quando um mapa ou pacote tenta carregar um recurso inválido/corrompido.

@@ -33,6 +33,24 @@ elseif F == "setup" then
 	Hooks:PostHook(Setup, "init_finalize", "BeardLibInitFinalize", function(self)
 		BeardLib.Managers.Sound:Open()
 		Hooks:Call("BeardLibSetupInitFinalize", self)
+
+		local ok_ud, CoreUnitDamageMod = pcall(function() return core:module("CoreUnitDamage") end)
+		local ud_cls = (ok_ud and CoreUnitDamageMod and CoreUnitDamageMod.CoreUnitDamage) or _G.CoreUnitDamage
+		if ud_cls and ud_cls.damage_damage and not ud_cls._dg_guarded then
+			ud_cls._dg_guarded = true
+			local orig_dmg = ud_cls.damage_damage
+			ud_cls.damage_damage = function(dmg_self, ...)
+				if not alive(dmg_self._unit) then
+					return
+				end
+				local ok, a, b, c = pcall(orig_dmg, dmg_self, ...)
+				if not ok then
+					BeardLib:Warn("[CoreUnitDamage] Guarded sequence crash on unit %s: %s", tostring(dmg_self._unit), tostring(a))
+					return
+				end
+				return a, b, c
+			end
+		end
 	end)
 
 	Hooks:PostHook(Setup, "unload_packages", "BeardLibUnloadPackages", function(self)
