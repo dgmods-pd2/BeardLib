@@ -1,5 +1,9 @@
 # Changelog — BeardLib [DG Fork]
 
+## [5.X.2] - 2026-11-27
+### Corrigido
+- **Proteção `pcall` no carregamento de assets (`Classes/Managers/FileManager.lua`):** Encapsulado `managers.dyn_resource:load(...)` e `Application:reload_textures(...)` em `pcall` dentro de `BeardLibFileManager:_LoadAsset`, evitando crash por C++ exception quando um mapa ou pacote tenta carregar um recurso inválido/corrompido.
+
 ## [5.X.1] - 2026-11-27
 ### Adicionado
 - **Guarda Global Anti-Crash de Rede (`Hooks/GeneralHooks.lua`):** Interceptação em `NetworkPeer:send` que valida `_rpc`, filtra unidades mortas ou com `id() == -1` e sanitiza valores numéricos `NaN`/`inf` antes do envio pela rede.

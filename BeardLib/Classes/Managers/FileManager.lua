@@ -225,10 +225,16 @@ function BeardLibFileManager:_LoadAsset(load)
 			BeardLib:DevLog("loaded file %s.%s", k_path, k_ext)
 		end
 
-		managers.dyn_resource:load(ext, path, DynamicResourceManager.DYN_RESOURCES_PACKAGE)
+		local ok, err = pcall(function()
+			managers.dyn_resource:load(ext, path, DynamicResourceManager.DYN_RESOURCES_PACKAGE)
+		end)
+		if not ok then
+			BeardLib:Warn("[FileManager] Failed loading asset %s.%s (%s): %s", tostring(k_path), tostring(k_ext), tostring(load.file_path), tostring(err))
+			return
+		end
 
 		if k_ext == texture_key then
-			Application:reload_textures({path:id()})
+			pcall(Application.reload_textures, Application, {path:id()})
 		end
     end
 
