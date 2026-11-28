@@ -33,24 +33,6 @@ elseif F == "setup" then
 	Hooks:PostHook(Setup, "init_finalize", "BeardLibInitFinalize", function(self)
 		BeardLib.Managers.Sound:Open()
 		Hooks:Call("BeardLibSetupInitFinalize", self)
-
-		local ok_ud, CoreUnitDamageMod = pcall(function() return core:module("CoreUnitDamage") end)
-		local ud_cls = (ok_ud and CoreUnitDamageMod and CoreUnitDamageMod.CoreUnitDamage) or _G.CoreUnitDamage
-		if ud_cls and ud_cls.damage_damage and not ud_cls._dg_guarded then
-			ud_cls._dg_guarded = true
-			local orig_dmg = ud_cls.damage_damage
-			ud_cls.damage_damage = function(dmg_self, ...)
-				if not alive(dmg_self._unit) then
-					return
-				end
-				local ok, a, b, c = pcall(orig_dmg, dmg_self, ...)
-				if not ok then
-					BeardLib:Warn("[CoreUnitDamage] Guarded sequence crash on unit %s: %s", tostring(dmg_self._unit), tostring(a))
-					return
-				end
-				return a, b, c
-			end
-		end
 	end)
 
 	Hooks:PostHook(Setup, "unload_packages", "BeardLibUnloadPackages", function(self)
@@ -113,6 +95,22 @@ elseif F == "networktweakdata" then
 			texture_rect = nil
 		end
 		return icon, texture_rect
+	end
+elseif F == "coreunitdamage" then
+	if CoreUnitDamage and CoreUnitDamage.damage_damage and not CoreUnitDamage._dg_guarded then
+		CoreUnitDamage._dg_guarded = true
+		local orig_dmg = CoreUnitDamage.damage_damage
+		function CoreUnitDamage:damage_damage(...)
+			if not alive(self._unit) then
+				return
+			end
+			local ok, a, b, c = pcall(orig_dmg, self, ...)
+			if not ok then
+				BeardLib:Warn("[CoreUnitDamage] Guarded sequence crash on unit %s: %s", tostring(self._unit), tostring(a))
+				return
+			end
+			return a, b, c
+		end
 	end
 elseif F == "musicmanager" then -- Hooked to this because it's a bit after dyn resources init
 	Hooks:PreHook(MusicManager, "init", "BeardLibDynResourceIsReady", function()
